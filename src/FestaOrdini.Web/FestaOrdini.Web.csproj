@@ -16,4 +16,10 @@
     <ProjectReference Include="..\FestaOrdini.Grains\FestaOrdini.Grains.csproj" />
   </ItemGroup>
 
+  <!-- Gli script per il PC della festa finiscono accanto all'eseguibile. -->
+  <ItemGroup>
+    <None Include="..\..\scripts\windows\*.bat" Link="%(Filename)%(Extension)" CopyToPublishDirectory="PreserveNewest" />
+    <Content Update="appsettings.Development.json" CopyToPublishDirectory="Never" />
+  </ItemGroup>
+
 </Project>

@@ -7,6 +7,11 @@ vede in tempo reale quanti ordini ha davanti e quando il suo è pronto.
 Backend con [Microsoft Orleans](https://learn.microsoft.com/dotnet/orleans/), frontend con Blazor (Interactive Server).
 Tutto gira in un unico programma su un PC collegato alla rete Wi-Fi della festa.
 
+## Usarla alla festa
+
+Segui **[docs/giorno-della-festa.md](docs/giorno-della-festa.md)**: pacchetto Windows già pronto (senza installare .NET),
+script di avvio, firewall e nuova serata, e una checklist per la serata.
+
 ## Provarla senza installare nulla (GitHub Codespaces)
 
 1. Sulla pagina del repository: **Code** → scheda **Codespaces** → **Create codespace on main**.
@@ -92,5 +97,6 @@ Per ripartire da zero (es. nuova serata) ferma l'app e cancella la cartella `dat
 - `tests/FestaOrdini.Tests`: test dei grain con `Orleans.TestingHost`.
 
 ```bash
-dotnet test
+dotnet test                            # tutti i test
+dotnet test --filter Category!=Load    # senza la prova di carico da 400 ordini
 ```

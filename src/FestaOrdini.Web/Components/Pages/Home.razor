@@ -8,6 +8,14 @@
 
 <h1 class="h4 mb-3">Scegli dal menu</h1>
 
+@if (!RendererInfo.IsInteractive)
+{
+    @* Prima che la pagina sia collegata al server i pulsanti non funzionerebbero: lo diciamo chiaramente. *@
+    <div class="alert alert-light py-2 small">Caricamento del menu…</div>
+}
+
+<fieldset disabled="@(!RendererInfo.IsInteractive)" data-interactive="@RendererInfo.IsInteractive.ToString().ToLowerInvariant()">
+
 @foreach (var category in menu.Categories)
 {
     <section class="mb-4">
@@ -150,6 +158,7 @@
     </div>
     <div class="small text-muted mt-2">Il pagamento si fa alla cassa.</div>
 </section>
+</fieldset>
 
 @code {
     private static readonly IReadOnlySet<string> NoOptions = new HashSet<string>();
