@@ -4,7 +4,44 @@ namespace FestaOrdini.Web.Services;
 
 public sealed record Station(string Id, string Name);
 
-public sealed record MenuItem(string Id, string Name, decimal Price, string Station, string? Description = null, bool Available = true);
+/// <summary>
+/// Una personalizzazione di un prodotto.
+/// Se <paramref name="Default"/> è true l'ingrediente è già compreso e il cliente può toglierlo ("senza ...");
+/// altrimenti è un'aggiunta che il cliente può scegliere ("con ...").
+/// </summary>
+public sealed record MenuOption(string Id, string Name, decimal Price = 0, bool Default = false);
+
+public sealed record MenuItem(
+    string Id,
+    string Name,
+    decimal Price,
+    string Station,
+    string? Description = null,
+    bool Available = true,
+    IReadOnlyList<MenuOption>? Options = null)
+{
+    public bool HasOptions => Options is { Count: > 0 };
+
+    public IReadOnlySet<string> DefaultOptionIds =>
+        (Options ?? []).Where(o => o.Default).Select(o => o.Id).ToHashSet();
+
+    /// <summary>Prezzo unitario con le opzioni scelte.</summary>
+    public decimal PriceWith(IReadOnlySet<string> selected) =>
+        Price + (Options ?? []).Where(o => selected.Contains(o.Id)).Sum(o => o.Price);
+
+    /// <summary>Descrizione leggibile della personalizzazione, per cucina e cliente.</summary>
+    public IReadOnlyList<string> Describe(IReadOnlySet<string> selected)
+    {
+        var text = new List<string>();
+        foreach (var o in Options ?? [])
+        {
+            var chosen = selected.Contains(o.Id);
+            if (o.Default && !chosen) text.Add($"senza {o.Name}");
+            else if (!o.Default && chosen) text.Add($"con {o.Name}");
+        }
+        return text;
+    }
+}
 
 public sealed record MenuCategory(string Name, IReadOnlyList<MenuItem> Items);
 

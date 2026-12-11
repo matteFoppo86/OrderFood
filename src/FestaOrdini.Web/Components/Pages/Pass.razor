@@ -27,7 +27,13 @@
                 <ul class="list-group list-group-flush">
                     @foreach (var line in o.Lines)
                     {
-                        <li class="list-group-item py-1"><strong>@line.Quantity</strong> × @line.Name</li>
+                        <li class="list-group-item py-1">
+                            <strong>@line.Quantity</strong> × @line.Name
+                            @if (line.HasOptions)
+                            {
+                                <div class="small fw-semibold text-primary">@line.OptionsText</div>
+                            }
+                        </li>
                     }
                 </ul>
                 @if (o.Notes is not null)

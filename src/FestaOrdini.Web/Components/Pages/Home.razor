@@ -13,7 +13,6 @@
         <h2 class="h5 border-bottom pb-1">@category.Name</h2>
         @foreach (var item in category.Items)
         {
-            var qty = Qty(item.Id);
             <div class="menu-item @(item.Available ? "" : "esaurito")">
                 <div class="menu-item-text">
                     <div class="fw-semibold">@item.Name</div>
@@ -22,32 +21,104 @@
                         <div class="text-muted small">@item.Description</div>
                     }
                     <div class="small">@Euro(item.Price)</div>
+                    @if (item.HasOptions && CountInCart(item.Id) > 0)
+                    {
+                        <div class="small text-success">Nel carrello: @CountInCart(item.Id)</div>
+                    }
                 </div>
-                @if (item.Available)
-                {
-                    <div class="qty">
-                        <button class="btn btn-outline-secondary" disabled="@(qty == 0)" @onclick="() => Change(item.Id, -1)" aria-label="Togli @item.Name">−</button>
-                        <span class="qty-value">@qty</span>
-                        <button class="btn btn-outline-primary" @onclick="() => Change(item.Id, 1)" aria-label="Aggiungi @item.Name">+</button>
-                    </div>
-                }
-                else
+                @if (!item.Available)
                 {
                     <span class="badge text-bg-secondary">Esaurito</span>
                 }
+                else if (item.HasOptions)
+                {
+                    <button class="btn btn-outline-primary" @onclick="() => StartEditing(item)" aria-label="Aggiungi @item.Name">Aggiungi</button>
+                }
+                else
+                {
+                    var plain = new CartLine(item.Id, NoOptions, 0).Key;
+                    var qty = cart.GetValueOrDefault(plain)?.Quantity ?? 0;
+                    <div class="qty">
+                        <button class="btn btn-outline-secondary" disabled="@(qty == 0)" @onclick="() => Change(plain, -1)" aria-label="Togli @item.Name">−</button>
+                        <span class="qty-value">@qty</span>
+                        <button class="btn btn-outline-primary" @onclick="() => Add(item.Id, NoOptions, 1)" aria-label="Aggiungi @item.Name">+</button>
+                    </div>
+                }
             </div>
+
+            @if (editing?.Id == item.Id)
+            {
+                <div class="opzioni card card-body mb-2">
+                    <div class="fw-semibold mb-2">Personalizza</div>
+                    @foreach (var option in item.Options!)
+                    {
+                        var id = $"opt-{item.Id}-{option.Id}";
+                        <div class="form-check form-switch fs-5 mb-1">
+                            <input class="form-check-input" type="checkbox" role="switch" id="@id"
+                                   checked="@editingOptions.Contains(option.Id)"
+                                   @onchange="e => Toggle(option.Id, (bool)e.Value!)" />
+                            <label class="form-check-label" for="@id">
+                                @option.Name
+                                @if (option.Price > 0)
+                                {
+                                    <span class="small text-muted"> +@Euro(option.Price)</span>
+                                }
+                            </label>
+                        </div>
+                    }
+                    <div class="d-flex align-items-center justify-content-between mt-2">
+                        <div class="qty">
+                            <button class="btn btn-outline-secondary" disabled="@(editingQty <= 1)" @onclick="() => editingQty--" aria-label="Uno in meno">−</button>
+                            <span class="qty-value">@editingQty</span>
+                            <button class="btn btn-outline-primary" @onclick="() => editingQty++" aria-label="Uno in più">+</button>
+                        </div>
+                        <div class="d-flex gap-2">
+                            <button class="btn btn-link" @onclick="() => editing = null">Annulla</button>
+                            <button class="btn btn-primary" @onclick="ConfirmEditing">
+                                Aggiungi · @Euro(item.PriceWith(editingOptions) * editingQty)
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            }
         }
     </section>
 }
 
 <section class="riepilogo card p-3 mb-5">
+    @if (cart.Count > 0)
+    {
+        <div class="fw-semibold mb-1">Il tuo ordine</div>
+        <ul class="list-unstyled carrello mb-3">
+            @foreach (var line in cart.Values)
+            {
+                var item = menu.Find(line.ItemId);
+                if (item is null) continue;
+                var description = item.Describe(line.SelectedOptions);
+                <li class="d-flex justify-content-between align-items-center gap-2 py-1">
+                    <div>
+                        <div>@line.Quantity × @item.Name</div>
+                        @if (description.Count > 0)
+                        {
+                            <div class="small text-muted">@string.Join(", ", description)</div>
+                        }
+                    </div>
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="small">@Euro(item.PriceWith(line.SelectedOptions) * line.Quantity)</span>
+                        <button class="btn btn-sm btn-outline-secondary" @onclick="() => Change(line.Key, -1)" aria-label="Togli uno">−</button>
+                    </div>
+                </li>
+            }
+        </ul>
+    }
+
     <div class="mb-2">
         <label class="form-label" for="nome">Nome per la chiamata</label>
         <input id="nome" class="form-control" maxlength="40" @bind="customerName" @bind:event="oninput" placeholder="Es. Mario" />
     </div>
     <div class="mb-3">
         <label class="form-label" for="note">Note per la cucina (facoltative)</label>
-        <input id="note" class="form-control" maxlength="200" @bind="notes" placeholder="Es. senza cipolla" />
+        <input id="note" class="form-control" maxlength="200" @bind="notes" placeholder="Es. ben cotto" />
     </div>
 
     @if (error is not null)
@@ -65,26 +136,65 @@
 </section>
 
 @code {
+    private static readonly IReadOnlySet<string> NoOptions = new HashSet<string>();
+
     private Menu menu = default!;
-    private readonly Dictionary<string, int> quantities = new();
+    // Righe del carrello, in ordine di inserimento, raggruppate per prodotto + opzioni.
+    private readonly Dictionary<string, CartLine> cart = new();
     private string customerName = "";
     private string? notes;
     private string? error;
     private bool sending;
 
+    private MenuItem? editing;
+    private HashSet<string> editingOptions = new();
+    private int editingQty = 1;
+
     protected override void OnInitialized() => menu = MenuService.Get();
 
-    private int Qty(string id) => quantities.GetValueOrDefault(id);
+    private int CountInCart(string itemId) => cart.Values.Where(l => l.ItemId == itemId).Sum(l => l.Quantity);
 
-    private void Change(string id, int delta)
+    private void Add(string itemId, IReadOnlySet<string> options, int quantity)
     {
-        quantities[id] = Math.Clamp(Qty(id) + delta, 0, 50);
+        var line = new CartLine(itemId, options, quantity);
+        cart[line.Key] = cart.TryGetValue(line.Key, out var existing)
+            ? existing with { Quantity = Math.Min(existing.Quantity + quantity, 50) }
+            : line;
         error = null;
     }
 
-    private decimal Total => quantities.Sum(q => (menu.Find(q.Key)?.Price ?? 0) * q.Value);
+    private void Change(string key, int delta)
+    {
+        if (!cart.TryGetValue(key, out var line)) return;
+        var qty = line.Quantity + delta;
+        if (qty <= 0) cart.Remove(key);
+        else cart[key] = line with { Quantity = Math.Min(qty, 50) };
+        error = null;
+    }
 
-    private bool CanSend => !sending && quantities.Values.Any(q => q > 0) && !string.IsNullOrWhiteSpace(customerName);
+    private void StartEditing(MenuItem item)
+    {
+        editing = item;
+        editingOptions = item.DefaultOptionIds.ToHashSet();
+        editingQty = 1;
+    }
+
+    private void Toggle(string optionId, bool on)
+    {
+        if (on) editingOptions.Add(optionId);
+        else editingOptions.Remove(optionId);
+    }
+
+    private void ConfirmEditing()
+    {
+        if (editing is null) return;
+        Add(editing.Id, editingOptions.ToHashSet(), editingQty);
+        editing = null;
+    }
+
+    private decimal Total => cart.Values.Sum(l => (menu.Find(l.ItemId)?.PriceWith(l.SelectedOptions) ?? 0) * l.Quantity);
+
+    private bool CanSend => !sending && cart.Count > 0 && !string.IsNullOrWhiteSpace(customerName);
 
     private async Task Send()
     {
@@ -93,7 +203,7 @@
         error = null;
         try
         {
-            var order = await Ordering.PlaceAsync(customerName, notes, quantities);
+            var order = await Ordering.PlaceAsync(customerName, notes, cart.Values);
             Nav.NavigateTo($"ordine/{order.Number}");
         }
         catch (ArgumentException ex)

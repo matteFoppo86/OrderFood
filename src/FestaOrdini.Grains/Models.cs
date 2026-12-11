@@ -13,16 +13,25 @@ public enum OrderStatus
     Cancelled = 3,
 }
 
-/// <summary>Una riga dell'ordine: un prodotto del menu con la sua quantità.</summary>
+/// <summary>
+/// Una riga dell'ordine: un prodotto del menu con la sua quantità.
+/// <paramref name="Options"/> descrive la personalizzazione, es. "con cipolle", "senza coleslaw".
+/// <paramref name="UnitPrice"/> comprende già il prezzo delle eventuali aggiunte.
+/// </summary>
 [GenerateSerializer, Immutable]
 public sealed record OrderLine(
     [property: Id(0)] string ItemId,
     [property: Id(1)] string Name,
     [property: Id(2)] string Station,
     [property: Id(3)] int Quantity,
-    [property: Id(4)] decimal UnitPrice)
+    [property: Id(4)] decimal UnitPrice,
+    [property: Id(5)] IReadOnlyList<string>? Options = null)
 {
     public decimal Total => Quantity * UnitPrice;
+
+    public bool HasOptions => Options is { Count: > 0 };
+
+    public string OptionsText => HasOptions ? string.Join(", ", Options!) : "";
 }
 
 /// <summary>Richiesta del cliente per un nuovo ordine (prezzi già risolti dal menu lato server).</summary>

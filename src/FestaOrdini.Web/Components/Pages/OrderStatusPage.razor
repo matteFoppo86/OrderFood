@@ -59,7 +59,13 @@ else
             @foreach (var line in order.Lines)
             {
                 <li class="list-group-item d-flex justify-content-between">
-                    <span>@line.Quantity × @line.Name</span>
+                    <span>
+                        @line.Quantity × @line.Name
+                        @if (line.HasOptions)
+                        {
+                            <br /><span class="small text-muted">@line.OptionsText</span>
+                        }
+                    </span>
                     <span>@Euro(line.Total)</span>
                 </li>
             }

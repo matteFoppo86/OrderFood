@@ -44,6 +44,18 @@ Il menu è in `src/FestaOrdini.Web/menu.json`. Ogni prodotto ha un `id`, un nome
 `station` (postazione della cucina) a cui arriva. Con `"available": false` un prodotto risulta esaurito.
 Le modifiche al file valgono subito, senza riavviare.
 
+Un prodotto può avere delle `options` (personalizzazioni):
+
+```json
+"options": [
+  { "id": "cipolle", "name": "cipolle" },                    // aggiunta: "con cipolle"
+  { "id": "coleslaw", "name": "coleslaw", "default": true },  // già compreso: "senza coleslaw" se tolto
+  { "id": "bacon", "name": "bacon", "price": 1.00 }           // aggiunta a pagamento
+]
+```
+
+Il cliente le sceglie con degli interruttori e la cucina le vede scritte sotto il piatto.
+
 ## Dati e nuova serata
 
 Ordini e numerazione sono salvati come file JSON nella cartella `dati`, così sopravvivono a un riavvio del PC.

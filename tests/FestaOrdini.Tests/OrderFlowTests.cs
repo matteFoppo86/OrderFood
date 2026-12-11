@@ -9,7 +9,7 @@ public sealed class OrderFlowTests(ClusterFixture fixture)
 
     private static PlaceOrderRequest Request(string name) => new(name, null,
     [
-        new OrderLine("salamella", "Panino con salamella", "griglia", 2, 5m),
+        new OrderLine("panino-salsiccia", "Panino con la salsiccia", "griglia", 2, 5m, ["con cipolle"]),
         new OrderLine("birra", "Birra media", "bar", 1, 4m),
     ]);
 
@@ -30,6 +30,8 @@ public sealed class OrderFlowTests(ClusterFixture fixture)
         Assert.Equal(a.Number + 1, b.Number);
         Assert.Equal(b.Number + 1, c.Number);
         Assert.Equal(14m, a.Total);
+        Assert.Equal("con cipolle", a.Lines[0].OptionsText);
+        Assert.False(a.Lines[1].HasOptions);
 
         var aheadOfC = await queue.OrdersAhead(c.Number);
         Assert.Equal(await queue.OrdersAhead(a.Number) + 2, aheadOfC);

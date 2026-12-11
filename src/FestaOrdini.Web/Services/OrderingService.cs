@@ -2,23 +2,39 @@ using FestaOrdini.Grains;
 
 namespace FestaOrdini.Web.Services;
 
+/// <summary>Un prodotto nel carrello del cliente, con le opzioni scelte.</summary>
+public sealed record CartLine(string ItemId, IReadOnlySet<string> SelectedOptions, int Quantity)
+{
+    /// <summary>Due righe con lo stesso prodotto e le stesse opzioni si sommano.</summary>
+    public string Key => ItemId + "|" + string.Join(",", SelectedOptions.Order());
+}
+
 /// <summary>Crea gli ordini dei clienti usando i prezzi del menu (mai quelli inviati dal browser).</summary>
 public sealed class OrderingService(IGrainFactory grains, MenuService menuService)
 {
-    public async Task<OrderSnapshot> PlaceAsync(string customerName, string? notes, IReadOnlyDictionary<string, int> quantities)
+    public async Task<OrderSnapshot> PlaceAsync(string customerName, string? notes, IEnumerable<CartLine> cart)
     {
         if (string.IsNullOrWhiteSpace(customerName))
             throw new ArgumentException("Inserisci un nome per la chiamata.");
 
         var menu = menuService.Get();
         var lines = new List<OrderLine>();
-        foreach (var (itemId, qty) in quantities)
+        foreach (var entry in cart)
         {
-            if (qty <= 0) continue;
-            var item = menu.Find(itemId);
+            if (entry.Quantity <= 0) continue;
+            var item = menu.Find(entry.ItemId);
             if (item is null || !item.Available)
-                throw new ArgumentException($"Il prodotto \"{itemId}\" non è più disponibile.");
-            lines.Add(new OrderLine(item.Id, item.Name, item.Station, Math.Min(qty, 50), item.Price));
+                throw new ArgumentException($"Il prodotto \"{entry.ItemId}\" non è più disponibile.");
+
+            // Teniamo solo opzioni che esistono davvero nel menu.
+            var valid = (item.Options ?? []).Select(o => o.Id).Where(entry.SelectedOptions.Contains).ToHashSet();
+            lines.Add(new OrderLine(
+                item.Id,
+                item.Name,
+                item.Station,
+                Math.Min(entry.Quantity, 50),
+                item.PriceWith(valid),
+                item.Describe(valid)));
         }
         if (lines.Count == 0)
             throw new ArgumentException("Scegli almeno un prodotto.");

@@ -31,7 +31,15 @@
 }
 
 .riepilogo {
-    position: sticky;
-    bottom: .5rem;
     box-shadow: 0 -2px 12px rgba(0, 0, 0, .12);
+}
+
+.opzioni {
+    background: #fff8f0;
+    border-color: #f0c9a0;
+}
+
+.carrello {
+    max-height: 30vh;
+    overflow-y: auto;
 }

@@ -1,42 +1,51 @@
 {
-  // Menu di esempio: sostituiscilo con il tuo. Le modifiche valgono subito per i nuovi ordini.
-  // "station" indica a quale postazione della cucina arriva il piatto.
-  // "available": false lo segna come esaurito.
+  // Menu della festa. Le modifiche valgono subito per i nuovi ordini, senza riavviare.
+  // "station": postazione della cucina a cui arriva il piatto.
+  // "available": false segna il prodotto come esaurito.
+  // "options": personalizzazioni. "default": true = ingrediente già compreso che si può togliere;
+  //            altrimenti è un'aggiunta. "price" (facoltativo) è il costo extra dell'aggiunta.
+  // ATTENZIONE: i prezzi sono provvisori, da confermare.
   "eventName": "Festa di Paese",
   "stations": [
+    { "id": "fritti", "name": "Fritti" },
     { "id": "cucina", "name": "Cucina" },
     { "id": "griglia", "name": "Griglia" },
-    { "id": "fritti", "name": "Fritti" },
-    { "id": "bar", "name": "Bar" }
+    { "id": "panini", "name": "Panini" }
   ],
   "categories": [
     {
-      "name": "Primi",
+      "name": "Panini",
       "items": [
-        { "id": "pasta-ragu", "name": "Pasta al ragù", "price": 7.00, "station": "cucina" },
-        { "id": "risotto", "name": "Risotto ai funghi", "price": 8.00, "station": "cucina" }
+        {
+          "id": "panino-salsiccia",
+          "name": "Panino con la salsiccia",
+          "price": 6.00,
+          "station": "griglia",
+          "options": [
+            { "id": "cipolle", "name": "cipolle" },
+            { "id": "peperoni", "name": "peperoni" },
+            { "id": "maionese", "name": "maionese" },
+            { "id": "ketchup", "name": "ketchup" }
+          ]
+        },
+        {
+          "id": "panino-pulled-pork",
+          "name": "Panino con pulled pork",
+          "description": "Con coleslaw e salsa BBQ",
+          "price": 8.00,
+          "station": "panini",
+          "options": [
+            { "id": "coleslaw", "name": "coleslaw", "default": true },
+            { "id": "bbq", "name": "salsa BBQ", "default": true }
+          ]
+        }
       ]
     },
     {
-      "name": "Griglia",
+      "name": "Piatti",
       "items": [
-        { "id": "salamella", "name": "Panino con salamella", "price": 5.00, "station": "griglia" },
-        { "id": "costine", "name": "Costine con polenta", "price": 10.00, "station": "griglia" }
-      ]
-    },
-    {
-      "name": "Fritti",
-      "items": [
-        { "id": "patatine", "name": "Patatine fritte", "price": 3.50, "station": "fritti" },
-        { "id": "frittura", "name": "Frittura mista", "price": 9.00, "station": "fritti" }
-      ]
-    },
-    {
-      "name": "Bevande",
-      "items": [
-        { "id": "acqua", "name": "Acqua naturale 0,5 l", "price": 1.00, "station": "bar" },
-        { "id": "birra", "name": "Birra media", "price": 4.00, "station": "bar" },
-        { "id": "vino", "name": "Calice di vino rosso", "price": 3.00, "station": "bar" }
+        { "id": "casagai", "name": "Casagai", "price": 8.00, "station": "cucina" },
+        { "id": "patatine", "name": "Patatine fritte", "price": 4.00, "station": "fritti" }
       ]
     }
   ]
