@@ -1,6 +1,7 @@
 using FestaOrdini.Grains;
 using FestaOrdini.Web.Components;
 using FestaOrdini.Web.Services;
+using FestaOrdini.Web.Services.WhatsApp;
 using Orleans.Storage;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -17,6 +18,11 @@ builder.Services.AddSingleton<IOrderEvents, OrderEvents>();
 builder.Services.AddSingleton<MenuService>();
 builder.Services.AddSingleton<PublicAddress>();
 builder.Services.AddScoped<OrderingService>();
+
+// Avviso WhatsApp "ordine pronto" (facoltativo, vedi docs/whatsapp.md).
+builder.Services.Configure<WhatsAppOptions>(builder.Configuration.GetSection(WhatsAppOptions.Section));
+builder.Services.AddHttpClient<WhatsAppSender>(c => c.Timeout = TimeSpan.FromSeconds(15));
+builder.Services.AddHostedService<WhatsAppNotifier>();
 
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();

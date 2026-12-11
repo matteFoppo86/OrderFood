@@ -39,7 +39,8 @@ public sealed record OrderLine(
 public sealed record PlaceOrderRequest(
     [property: Id(0)] string CustomerName,
     [property: Id(1)] string? Notes,
-    [property: Id(2)] IReadOnlyList<OrderLine> Lines);
+    [property: Id(2)] IReadOnlyList<OrderLine> Lines,
+    [property: Id(3)] string? Phone = null);
 
 /// <summary>Fotografia di un ordine, usata da tutte le viste.</summary>
 [GenerateSerializer, Immutable]
@@ -51,7 +52,8 @@ public sealed record OrderSnapshot(
     [property: Id(4)] OrderStatus Status,
     [property: Id(5)] DateTimeOffset CreatedAt,
     [property: Id(6)] DateTimeOffset? ReadyAt,
-    [property: Id(7)] IReadOnlyList<string>? DoneStations = null)
+    [property: Id(7)] IReadOnlyList<string>? DoneStations = null,
+    [property: Id(8)] string? Phone = null)
 {
     public decimal Total => Lines.Sum(l => l.Total);
 

@@ -2,6 +2,7 @@
 @inject MenuService MenuService
 @inject OrderingService Ordering
 @inject NavigationManager Nav
+@inject Microsoft.Extensions.Options.IOptions<FestaOrdini.Web.Services.WhatsApp.WhatsAppOptions> WhatsApp
 
 <PageTitle>Ordina - @menu.EventName</PageTitle>
 
@@ -116,6 +117,21 @@
         <label class="form-label" for="nome">Nome per la chiamata</label>
         <input id="nome" class="form-control" maxlength="40" @bind="customerName" @bind:event="oninput" placeholder="Es. Mario" />
     </div>
+    @if (WhatsApp.Value.Enabled)
+    {
+        <div class="form-check mb-2">
+            <input class="form-check-input" type="checkbox" id="wa" @bind="wantsWhatsApp" />
+            <label class="form-check-label" for="wa">Avvisami su WhatsApp quando è pronto</label>
+        </div>
+        @if (wantsWhatsApp)
+        {
+            <div class="mb-2">
+                <input id="telefono" type="tel" inputmode="tel" autocomplete="tel" class="form-control" maxlength="20"
+                       @bind="phone" @bind:event="oninput" placeholder="Es. 333 123 4567" />
+                <div class="form-text">Usiamo il numero solo per avvisarti di questo ordine.</div>
+            </div>
+        }
+    }
     <div class="mb-3">
         <label class="form-label" for="note">Note per la cucina (facoltative)</label>
         <input id="note" class="form-control" maxlength="200" @bind="notes" placeholder="Es. ben cotto" />
@@ -143,6 +159,8 @@
     private readonly Dictionary<string, CartLine> cart = new();
     private string customerName = "";
     private string? notes;
+    private bool wantsWhatsApp;
+    private string? phone;
     private string? error;
     private bool sending;
 
@@ -194,7 +212,8 @@
 
     private decimal Total => cart.Values.Sum(l => (menu.Find(l.ItemId)?.PriceWith(l.SelectedOptions) ?? 0) * l.Quantity);
 
-    private bool CanSend => !sending && cart.Count > 0 && !string.IsNullOrWhiteSpace(customerName);
+    private bool CanSend => !sending && cart.Count > 0 && !string.IsNullOrWhiteSpace(customerName)
+        && (!wantsWhatsApp || !string.IsNullOrWhiteSpace(phone));
 
     private async Task Send()
     {
@@ -203,7 +222,7 @@
         error = null;
         try
         {
-            var order = await Ordering.PlaceAsync(customerName, notes, cart.Values);
+            var order = await Ordering.PlaceAsync(customerName, notes, cart.Values, wantsWhatsApp ? phone : null);
             Nav.NavigateTo($"ordine/{order.Number}");
         }
         catch (ArgumentException ex)

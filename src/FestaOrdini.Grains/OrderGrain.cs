@@ -29,7 +29,8 @@ public sealed class OrderGrain(
             lines,
             OrderStatus.InQueue,
             DateTimeOffset.Now,
-            null);
+            null,
+            Phone: string.IsNullOrWhiteSpace(request.Phone) ? null : request.Phone.Trim());
 
         return await Save(order);
     }

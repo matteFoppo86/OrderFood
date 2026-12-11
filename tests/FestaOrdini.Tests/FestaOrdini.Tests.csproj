@@ -21,6 +21,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\FestaOrdini.Grains\FestaOrdini.Grains.csproj" />
+    <ProjectReference Include="..\..\src\FestaOrdini.Web\FestaOrdini.Web.csproj" />
   </ItemGroup>
 
 </Project>

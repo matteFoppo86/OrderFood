@@ -60,6 +60,7 @@ Se il firewall di Windows chiede il permesso, consenti l'accesso alla rete priva
 | `Menu:Path` | File del menu (predefinito `menu.json`). |
 | `Data:Path` | Cartella dove vengono salvati ordini e numerazione (predefinito `dati`). |
 | `Staff:Pin` | PIN per le pagine dello staff. **Cambialo prima della festa.** |
+| `WhatsApp:*` | Avviso WhatsApp "ordine pronto", spento di default. Vedi [docs/whatsapp.md](docs/whatsapp.md). |
 
 ## Menu
 

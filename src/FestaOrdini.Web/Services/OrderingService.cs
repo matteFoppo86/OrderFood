@@ -1,4 +1,6 @@
 using FestaOrdini.Grains;
+using FestaOrdini.Web.Services.WhatsApp;
+using Microsoft.Extensions.Options;
 
 namespace FestaOrdini.Web.Services;
 
@@ -10,12 +12,19 @@ public sealed record CartLine(string ItemId, IReadOnlySet<string> SelectedOption
 }
 
 /// <summary>Crea gli ordini dei clienti usando i prezzi del menu (mai quelli inviati dal browser).</summary>
-public sealed class OrderingService(IGrainFactory grains, MenuService menuService)
+public sealed class OrderingService(IGrainFactory grains, MenuService menuService, IOptions<WhatsAppOptions> whatsApp)
 {
-    public async Task<OrderSnapshot> PlaceAsync(string customerName, string? notes, IEnumerable<CartLine> cart)
+    public async Task<OrderSnapshot> PlaceAsync(string customerName, string? notes, IEnumerable<CartLine> cart, string? phone = null)
     {
         if (string.IsNullOrWhiteSpace(customerName))
             throw new ArgumentException("Inserisci un nome per la chiamata.");
+
+        string? normalizedPhone = null;
+        if (whatsApp.Value.Enabled && !string.IsNullOrWhiteSpace(phone))
+        {
+            normalizedPhone = PhoneNumber.Normalize(phone, whatsApp.Value.DefaultCountryCode)
+                ?? throw new ArgumentException("Il numero di telefono non sembra valido.");
+        }
 
         var menu = menuService.Get();
         var lines = new List<OrderLine>();
@@ -40,6 +49,6 @@ public sealed class OrderingService(IGrainFactory grains, MenuService menuServic
             throw new ArgumentException("Scegli almeno un prodotto.");
 
         var number = await grains.GetGrain<IOrderNumberGrain>(GrainNames.SingletonKey).Next();
-        return await grains.GetGrain<IOrderGrain>(number).Place(new PlaceOrderRequest(customerName, notes, lines));
+        return await grains.GetGrain<IOrderGrain>(number).Place(new PlaceOrderRequest(customerName, notes, lines, normalizedPhone));
     }
 }

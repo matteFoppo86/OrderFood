@@ -79,7 +79,13 @@ else
         }
     </div>
 
-    <p class="small text-muted mt-3 text-center">Tieni aperta questa pagina: si aggiorna da sola.</p>
+    <p class="small text-muted mt-3 text-center">
+        Tieni aperta questa pagina: si aggiorna da sola.
+        @if (order.Phone is not null && order.Status == OrderStatus.InQueue)
+        {
+            <br /><text>Quando è pronto ti avvisiamo anche su WhatsApp.</text>
+        }
+    </p>
 }
 
 @code {
