@@ -1,33 +1,42 @@
 @page "/pass"
-@implements IDisposable
-@inject IGrainFactory Grains
-@inject IOrderEvents Events
+@inherits LiveOrdersBase
+@inject MenuService MenuService
 
 <PageTitle>Pass</PageTitle>
 
 <StaffGate>
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <h1 class="h4 m-0">Pass: ordini attivi</h1>
-        <span class="text-muted">In coda: @active.Count(o => o.Status == OrderStatus.InQueue) · Pronti: @active.Count(o => o.Status == OrderStatus.Ready)</span>
+    <StaffNav />
+
+    <div class="d-flex justify-content-between align-items-baseline mb-3">
+        <h1 class="h3 m-0">Pass</h1>
+        <span class="text-muted">In coda: @inQueue.Count · Completi: @inQueue.Count(o => o.AllStationsDone) · Da ritirare: @ready.Count</span>
     </div>
 
-    @if (active.Count == 0)
+    @if (inQueue.Count == 0 && ready.Count == 0)
     {
         <p class="text-muted">Nessun ordine attivo.</p>
     }
 
     <div class="ordini">
-        @foreach (var o in active)
+        @foreach (var o in inQueue)
         {
-            <div class="card ordine @(o.Status == OrderStatus.Ready ? "pronto" : "")">
-                <div class="card-header d-flex justify-content-between">
-                    <strong class="fs-4">#@o.Number</strong>
+            <div class="card ordine @(o.AllStationsDone ? "completo" : "")">
+                <div class="card-header d-flex justify-content-between align-items-baseline">
+                    <strong class="fs-3">#@o.Number</strong>
                     <span>@o.CustomerName · @o.CreatedAt.ToLocalTime().ToString("HH:mm")</span>
                 </div>
-                <ul class="list-group list-group-flush">
+                <div class="px-3 pt-2 d-flex flex-wrap gap-1">
+                    @foreach (var s in o.Stations)
+                    {
+                        <span class="badge @(o.IsStationDone(s) ? "text-bg-success" : "text-bg-secondary")">
+                            @(o.IsStationDone(s) ? "✓" : "…") @StationName(s)
+                        </span>
+                    }
+                </div>
+                <ul class="list-group list-group-flush mt-2">
                     @foreach (var line in o.Lines)
                     {
-                        <li class="list-group-item py-1">
+                        <li class="list-group-item py-1 @(o.IsStationDone(line.Station) ? "fatto" : "")">
                             <strong>@line.Quantity</strong> × @line.Name
                             @if (line.HasOptions)
                             {
@@ -41,41 +50,51 @@
                     <div class="px-3 py-1 small text-danger">Note: @o.Notes</div>
                 }
                 <div class="card-body d-flex gap-2">
-                    @if (o.Status == OrderStatus.InQueue)
-                    {
-                        <button class="btn btn-success flex-fill" @onclick="() => Ready(o.Number)">Pronto</button>
-                    }
-                    else
-                    {
-                        <button class="btn btn-primary flex-fill" @onclick="() => PickedUp(o.Number)">Ritirato</button>
-                    }
-                    <button class="btn btn-outline-danger" @onclick="() => Cancel(o.Number)">Annulla</button>
+                    <button class="btn @(o.AllStationsDone ? "btn-success" : "btn-outline-success") flex-fill" @onclick="() => Ready(o.Number)">
+                        Pronto
+                    </button>
+                    <CancelButton OnConfirm="() => Cancel(o.Number)" />
                 </div>
             </div>
         }
     </div>
+
+    @if (ready.Count > 0)
+    {
+        <h2 class="h5 mt-4">Pronti, da ritirare</h2>
+        <div class="ordini">
+            @foreach (var o in ready)
+            {
+                <div class="card ordine pronto">
+                    <div class="card-header d-flex justify-content-between align-items-baseline">
+                        <strong class="fs-3">#@o.Number</strong>
+                        <span>@o.CustomerName · pronto alle @o.ReadyAt?.ToLocalTime().ToString("HH:mm")</span>
+                    </div>
+                    <div class="card-body d-flex gap-2">
+                        <button class="btn btn-primary flex-fill" @onclick="() => PickedUp(o.Number)">Ritirato</button>
+                        <button class="btn btn-outline-secondary" title="Rimetti in coda" @onclick="() => Reopen(o.Number)">↩</button>
+                    </div>
+                </div>
+            }
+        </div>
+    }
 </StaffGate>
 
 @code {
-    private IReadOnlyList<OrderSnapshot> active = [];
+    private List<OrderSnapshot> inQueue = [];
+    private List<OrderSnapshot> ready = [];
 
-    protected override async Task OnInitializedAsync()
+    protected override void OnOrdersLoaded()
     {
-        Events.OrderChanged += OnOrderChanged;
-        await Load();
+        inQueue = Active.Where(o => o.Status == OrderStatus.InQueue).ToList();
+        ready = Active.Where(o => o.Status == OrderStatus.Ready).OrderBy(o => o.ReadyAt).ToList();
     }
 
-    private void OnOrderChanged(OrderSnapshot changed) => _ = InvokeAsync(async () =>
-    {
-        await Load();
-        StateHasChanged();
-    });
+    private string StationName(string id) =>
+        MenuService.Get().Stations.FirstOrDefault(s => s.Id == id)?.Name ?? id;
 
-    private async Task Load() => active = await Grains.GetGrain<IQueueGrain>(GrainNames.SingletonKey).GetActive();
-
-    private async Task Ready(int number) => await Grains.GetGrain<IOrderGrain>(number).MarkReady();
-    private async Task PickedUp(int number) => await Grains.GetGrain<IOrderGrain>(number).MarkPickedUp();
-    private async Task Cancel(int number) => await Grains.GetGrain<IOrderGrain>(number).Cancel();
-
-    public void Dispose() => Events.OrderChanged -= OnOrderChanged;
+    private async Task Ready(int number) => await Order(number).MarkReady();
+    private async Task PickedUp(int number) => await Order(number).MarkPickedUp();
+    private async Task Reopen(int number) => await Order(number).Reopen();
+    private async Task Cancel(int number) => await Order(number).Cancel();
 }

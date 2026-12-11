@@ -11,7 +11,13 @@ public interface IOrderGrain : IGrainWithIntegerKey
 {
     Task<OrderSnapshot> Place(PlaceOrderRequest request);
     Task<OrderSnapshot?> Get();
+    /// <summary>La postazione ha preparato tutti i suoi piatti di questo ordine.</summary>
+    Task<OrderSnapshot> MarkStationDone(string station);
+    /// <summary>Annulla un "fatto" premuto per sbaglio da una postazione.</summary>
+    Task<OrderSnapshot> MarkStationNotDone(string station);
     Task<OrderSnapshot> MarkReady();
+    /// <summary>Riporta in coda un ordine segnato come pronto per sbaglio.</summary>
+    Task<OrderSnapshot> Reopen();
     Task<OrderSnapshot> MarkPickedUp();
     Task<OrderSnapshot> Cancel();
 }

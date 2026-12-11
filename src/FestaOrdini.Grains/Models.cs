@@ -50,7 +50,18 @@ public sealed record OrderSnapshot(
     [property: Id(3)] IReadOnlyList<OrderLine> Lines,
     [property: Id(4)] OrderStatus Status,
     [property: Id(5)] DateTimeOffset CreatedAt,
-    [property: Id(6)] DateTimeOffset? ReadyAt)
+    [property: Id(6)] DateTimeOffset? ReadyAt,
+    [property: Id(7)] IReadOnlyList<string>? DoneStations = null)
 {
     public decimal Total => Lines.Sum(l => l.Total);
+
+    /// <summary>Postazioni coinvolte dall'ordine, nell'ordine in cui compaiono.</summary>
+    public IReadOnlyList<string> Stations => Lines.Select(l => l.Station).Distinct().ToList();
+
+    public bool IsStationDone(string station) => DoneStations?.Contains(station) == true;
+
+    /// <summary>Tutte le postazioni hanno finito: al pass si può comporre il vassoio.</summary>
+    public bool AllStationsDone => Stations.All(IsStationDone);
+
+    public IEnumerable<OrderLine> LinesFor(string station) => Lines.Where(l => l.Station == station);
 }

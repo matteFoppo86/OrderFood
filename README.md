@@ -25,8 +25,21 @@ Se il firewall di Windows chiede il permesso, consenti l'accesso alla rete priva
 |---|---|---|
 | Menu e ordine | Clienti | `/` |
 | Stato dell'ordine | Clienti | `/ordine/{numero}` |
-| Pass (ordini attivi) | Staff, chiede il PIN | `/pass` |
+| Menu dello staff | Staff, chiede il PIN | `/cucina` |
+| Pass (ordini completi) | Staff, chiede il PIN | `/pass` |
+| Postazione della cucina | Staff, chiede il PIN | `/postazione/{id}` (es. `/postazione/fritti`) |
+| Tabellone per lo schermo grande | Pubblico | `/tabellone` |
 | QR code da stampare | Staff, chiede il PIN | `/qr` |
+
+### Come lavora la cucina
+
+1. Ogni postazione (definita in `menu.json` alla voce `stations`) vede solo i propri piatti, ordine per ordine,
+   con in alto il **totale da preparare in serie** (es. "5 × Panino con la salsiccia · con cipolle").
+2. Quando ha preparato i piatti di un ordine, la postazione tocca **Fatto**. Un errore si annulla
+   dalla lista "Appena fatti".
+3. Al **pass** ogni ordine mostra lo stato delle postazioni; quando sono tutte fatte l'ordine diventa verde.
+   Si compone il vassoio e si tocca **Pronto**: il cliente lo vede sul telefono e il numero compare sul tabellone.
+4. Alla consegna si tocca **Ritirato**. Un "Pronto" per sbaglio si annulla con ↩.
 
 ## Configurazione (`src/FestaOrdini.Web/appsettings.json`)
 

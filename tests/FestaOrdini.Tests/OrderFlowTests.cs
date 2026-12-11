@@ -68,3 +68,50 @@ public sealed class OrderFlowTests(ClusterFixture fixture)
             () => Grains.GetGrain<IOrderGrain>(order.Number).Place(Request("Franco")));
     }
 }
+
+[Collection(ClusterCollection.Name)]
+public sealed class StationTests(ClusterFixture fixture)
+{
+    private IGrainFactory Grains => fixture.Cluster.GrainFactory;
+
+    [Fact]
+    public async Task Order_is_complete_only_when_every_station_is_done()
+    {
+        var number = await Grains.GetGrain<IOrderNumberGrain>(GrainNames.SingletonKey).Next();
+        var grain = Grains.GetGrain<IOrderGrain>(number);
+        var order = await grain.Place(new PlaceOrderRequest("Gianni", null,
+        [
+            new OrderLine("panino-salsiccia", "Panino con la salsiccia", "salsiccia", 1, 6m),
+            new OrderLine("patatine", "Patatine fritte", "fritti", 1, 4m),
+            new OrderLine("casagai", "Casagai", "fritti", 2, 5m),
+        ]));
+
+        Assert.Equal(["salsiccia", "fritti"], order.Stations);
+        Assert.False(order.AllStationsDone);
+
+        order = await grain.MarkStationDone("fritti");
+        Assert.True(order.IsStationDone("fritti"));
+        Assert.False(order.AllStationsDone);
+
+        // Un secondo "fatto" non duplica la postazione.
+        order = await grain.MarkStationDone("fritti");
+        Assert.Single(order.DoneStations!);
+
+        // Errore di tocco: si torna indietro.
+        order = await grain.MarkStationNotDone("fritti");
+        Assert.False(order.IsStationDone("fritti"));
+
+        await grain.MarkStationDone("fritti");
+        order = await grain.MarkStationDone("salsiccia");
+        Assert.True(order.AllStationsDone);
+        Assert.Equal(OrderStatus.InQueue, order.Status);
+
+        order = await grain.MarkReady();
+        Assert.Equal(OrderStatus.Ready, order.Status);
+        order = await grain.Reopen();
+        Assert.Equal(OrderStatus.InQueue, order.Status);
+        Assert.Null(order.ReadyAt);
+
+        await Assert.ThrowsAsync<ArgumentException>(() => grain.MarkStationDone("pulled"));
+    }
+}

@@ -36,6 +36,40 @@ public sealed class OrderGrain(
 
     public Task<OrderSnapshot?> Get() => Task.FromResult(state.State.Order);
 
+    public async Task<OrderSnapshot> MarkStationDone(string station)
+    {
+        var current = Existing();
+        EnsureStation(current, station);
+        if (current.Status != OrderStatus.InQueue || current.IsStationDone(station)) return current;
+        var done = (current.DoneStations ?? []).Append(station).ToList();
+        return await Save(current with { DoneStations = done });
+    }
+
+    public async Task<OrderSnapshot> MarkStationNotDone(string station)
+    {
+        var current = Existing();
+        EnsureStation(current, station);
+        if (current.Status != OrderStatus.InQueue || !current.IsStationDone(station)) return current;
+        var done = current.DoneStations!.Where(s => s != station).ToList();
+        return await Save(current with { DoneStations = done });
+    }
+
+    public async Task<OrderSnapshot> Reopen()
+    {
+        var current = Existing();
+        if (current.Status != OrderStatus.Ready) return current;
+        return await Save(current with { Status = OrderStatus.InQueue, ReadyAt = null });
+    }
+
+    private OrderSnapshot Existing() => state.State.Order
+        ?? throw new InvalidOperationException($"L'ordine {Number} non esiste.");
+
+    private void EnsureStation(OrderSnapshot order, string station)
+    {
+        if (!order.Stations.Contains(station))
+            throw new ArgumentException($"L'ordine {Number} non ha piatti per la postazione \"{station}\".");
+    }
+
     public Task<OrderSnapshot> MarkReady() =>
         Transition(OrderStatus.Ready, o => o with { Status = OrderStatus.Ready, ReadyAt = DateTimeOffset.Now });
 
@@ -47,8 +81,7 @@ public sealed class OrderGrain(
 
     private async Task<OrderSnapshot> Transition(OrderStatus target, Func<OrderSnapshot, OrderSnapshot> change)
     {
-        var current = state.State.Order
-            ?? throw new InvalidOperationException($"L'ordine {Number} non esiste.");
+        var current = Existing();
         if (current.Status == target) return current;
         return await Save(change(current));
     }

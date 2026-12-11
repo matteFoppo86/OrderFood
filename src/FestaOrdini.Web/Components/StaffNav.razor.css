@@ -1,0 +1,10 @@
+.staff-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .4rem;
+}
+
+.staff-nav ::deep a.active {
+    background: #212529;
+    color: #fff;
+}

@@ -1,0 +1,121 @@
+@page "/postazione/{StationId}"
+@inherits LiveOrdersBase
+@inject MenuService MenuService
+
+<PageTitle>@StationName</PageTitle>
+
+<StaffGate>
+    <StaffNav />
+
+    @if (station is null)
+    {
+        <div class="alert alert-warning">Postazione "@StationId" non trovata nel menu.</div>
+    }
+    else
+    {
+        <div class="d-flex justify-content-between align-items-baseline mb-2">
+            <h1 class="h3 m-0">@station.Name</h1>
+            <span class="text-muted">Ordini da fare: @todo.Count</span>
+        </div>
+
+        @if (batch.Count > 0)
+        {
+            <div class="serie card mb-3">
+                <div class="card-header fw-semibold">Da preparare in totale</div>
+                <ul class="list-group list-group-flush">
+                    @foreach (var b in batch)
+                    {
+                        <li class="list-group-item d-flex gap-3">
+                            <span class="fs-4 fw-bold serie-qty">@b.Quantity</span>
+                            <span class="fs-5">@b.Name @if (b.Options != "") { <span class="text-primary fw-semibold"> · @b.Options</span> }</span>
+                        </li>
+                    }
+                </ul>
+            </div>
+        }
+
+        @if (todo.Count == 0)
+        {
+            <p class="text-muted fs-5">Nessun ordine da preparare. 👍</p>
+        }
+
+        <div class="ordini">
+            @foreach (var o in todo)
+            {
+                <div class="card ordine">
+                    <div class="card-header d-flex justify-content-between align-items-baseline">
+                        <strong class="fs-3">#@o.Number</strong>
+                        <span>@o.CustomerName · @o.CreatedAt.ToLocalTime().ToString("HH:mm")</span>
+                    </div>
+                    <ul class="list-group list-group-flush">
+                        @foreach (var line in o.LinesFor(station.Id))
+                        {
+                            <li class="list-group-item">
+                                <span class="fs-5"><strong>@line.Quantity</strong> × @line.Name</span>
+                                @if (line.HasOptions)
+                                {
+                                    <div class="fw-semibold text-primary">@line.OptionsText</div>
+                                }
+                            </li>
+                        }
+                    </ul>
+                    @if (o.Notes is not null)
+                    {
+                        <div class="px-3 py-1 text-danger">Note: @o.Notes</div>
+                    }
+                    <div class="card-body">
+                        <button class="btn btn-success btn-lg w-100" @onclick="() => Done(o.Number)">Fatto</button>
+                    </div>
+                </div>
+            }
+        </div>
+
+        @if (recentlyDone.Count > 0)
+        {
+            <h2 class="h6 mt-4 text-muted">Appena fatti (tocca per annullare)</h2>
+            <div class="d-flex flex-wrap gap-2">
+                @foreach (var o in recentlyDone)
+                {
+                    <button class="btn btn-outline-secondary" @onclick="() => Undo(o.Number)">↩ #@o.Number</button>
+                }
+            </div>
+        }
+    }
+</StaffGate>
+
+@code {
+    [Parameter] public string StationId { get; set; } = "";
+
+    private Station? station;
+    private string StationName => station?.Name ?? "Postazione";
+
+    private sealed record BatchLine(string Name, string Options, int Quantity);
+
+    private List<OrderSnapshot> todo = [];
+    private List<OrderSnapshot> recentlyDone = [];
+    private List<BatchLine> batch = [];
+
+    protected override void OnParametersSet()
+    {
+        station = MenuService.Get().Stations.FirstOrDefault(s => s.Id == StationId);
+        OnOrdersLoaded();
+    }
+
+    protected override void OnOrdersLoaded()
+    {
+        var mine = Active
+            .Where(o => o.Status == OrderStatus.InQueue && o.Stations.Contains(StationId))
+            .ToList();
+        todo = mine.Where(o => !o.IsStationDone(StationId)).ToList();
+        recentlyDone = mine.Where(o => o.IsStationDone(StationId)).OrderByDescending(o => o.Number).Take(6).ToList();
+        batch = todo
+            .SelectMany(o => o.LinesFor(StationId))
+            .GroupBy(l => (l.Name, l.OptionsText))
+            .Select(g => new BatchLine(g.Key.Name, g.Key.OptionsText, g.Sum(l => l.Quantity)))
+            .OrderBy(b => b.Name).ThenBy(b => b.Options)
+            .ToList();
+    }
+
+    private async Task Done(int number) => await Order(number).MarkStationDone(StationId);
+    private async Task Undo(int number) => await Order(number).MarkStationNotDone(StationId);
+}

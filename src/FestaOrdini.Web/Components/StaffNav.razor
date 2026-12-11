@@ -1,0 +1,11 @@
+@inject MenuService MenuService
+
+<nav class="staff-nav d-print-none mb-3">
+    <NavLink class="btn btn-sm btn-outline-dark" href="pass" Match="NavLinkMatch.All">Pass</NavLink>
+    @foreach (var station in MenuService.Get().Stations)
+    {
+        <NavLink class="btn btn-sm btn-outline-dark" href="@($"postazione/{station.Id}")">@station.Name</NavLink>
+    }
+    <NavLink class="btn btn-sm btn-outline-dark" href="tabellone">Tabellone</NavLink>
+    <NavLink class="btn btn-sm btn-outline-dark" href="qr">QR</NavLink>
+</nav>

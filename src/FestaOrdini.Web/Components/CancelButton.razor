@@ -1,0 +1,22 @@
+@* Pulsante "Annulla" che chiede conferma con un secondo tocco, per evitare annullamenti per sbaglio. *@
+@if (confirming)
+{
+    <button class="btn btn-danger" @onclick="Confirm">Sicuro?</button>
+    <button class="btn btn-outline-secondary" @onclick="() => confirming = false">No</button>
+}
+else
+{
+    <button class="btn btn-outline-danger" @onclick="() => confirming = true">Annulla</button>
+}
+
+@code {
+    [Parameter] public EventCallback OnConfirm { get; set; }
+
+    private bool confirming;
+
+    private async Task Confirm()
+    {
+        confirming = false;
+        await OnConfirm.InvokeAsync();
+    }
+}

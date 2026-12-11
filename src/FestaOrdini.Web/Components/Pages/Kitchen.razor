@@ -1,0 +1,17 @@
+@page "/cucina"
+@inject MenuService MenuService
+
+<PageTitle>Cucina</PageTitle>
+
+<StaffGate>
+    <h1 class="h3 mb-3">Scegli la tua postazione</h1>
+    <div class="d-grid gap-3" style="max-width: 420px">
+        <a class="btn btn-dark btn-lg" href="pass">Pass</a>
+        @foreach (var station in MenuService.Get().Stations)
+        {
+            <a class="btn btn-outline-dark btn-lg" href="@($"postazione/{station.Id}")">@station.Name</a>
+        }
+        <a class="btn btn-outline-secondary" href="tabellone">Tabellone (schermo grande)</a>
+        <a class="btn btn-outline-secondary" href="qr">QR code da stampare</a>
+    </div>
+</StaffGate>

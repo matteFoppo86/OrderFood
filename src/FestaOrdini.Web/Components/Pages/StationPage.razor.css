@@ -1,0 +1,19 @@
+.ordini {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 1rem;
+}
+
+.ordine .card-body {
+    flex: 0 0 auto;
+    margin-top: auto;
+}
+
+.serie {
+    border-color: #0d6efd;
+}
+
+.serie-qty {
+    min-width: 2.5rem;
+    text-align: right;
+}

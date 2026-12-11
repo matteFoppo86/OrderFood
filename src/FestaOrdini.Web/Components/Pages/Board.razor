@@ -1,0 +1,39 @@
+@page "/tabellone"
+@inherits LiveOrdersBase
+@layout FestaOrdini.Web.Components.Layout.FullScreenLayout
+
+<PageTitle>Tabellone</PageTitle>
+
+@* Schermo grande per il pubblico: solo numeri, nessun dato personale. *@
+<div class="tabellone">
+    <section class="colonna pronti">
+        <h1>Pronti</h1>
+        <div class="numeri">
+            @foreach (var o in ready)
+            {
+                <div class="numero" @key="o.Number">@o.Number</div>
+            }
+        </div>
+    </section>
+    <section class="colonna preparazione">
+        <h1>In preparazione</h1>
+        <div class="numeri">
+            @foreach (var o in inQueue)
+            {
+                <div class="numero" @key="o.Number">@o.Number</div>
+            }
+        </div>
+    </section>
+</div>
+
+@code {
+    private List<OrderSnapshot> inQueue = [];
+    private List<OrderSnapshot> ready = [];
+
+    protected override void OnOrdersLoaded()
+    {
+        inQueue = Active.Where(o => o.Status == OrderStatus.InQueue).ToList();
+        // I più recenti in alto, così chi è appena stato chiamato si vede subito.
+        ready = Active.Where(o => o.Status == OrderStatus.Ready).OrderByDescending(o => o.ReadyAt).ToList();
+    }
+}
