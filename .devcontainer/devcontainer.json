@@ -1,0 +1,23 @@
+{
+  // Configurazione per provare l'app su GitHub Codespaces, senza installare nulla sul PC.
+  "name": "OrderFood",
+  "image": "mcr.microsoft.com/dotnet/sdk:10.0",
+  "features": {
+    "ghcr.io/devcontainers/features/common-utils:2": {}
+  },
+  "customizations": {
+    "vscode": {
+      "extensions": ["ms-dotnettools.csdevkit"]
+    }
+  },
+  "forwardPorts": [5000],
+  "portsAttributes": {
+    "5000": {
+      "label": "OrderFood",
+      "onAutoForward": "openBrowser"
+    }
+  },
+  "postCreateCommand": "dotnet build",
+  // Avvia l'app ogni volta che si apre il Codespace.
+  "postAttachCommand": "cd src/FestaOrdini.Web && dotnet run --launch-profile http"
+}

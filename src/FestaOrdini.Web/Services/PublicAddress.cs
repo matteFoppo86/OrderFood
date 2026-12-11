@@ -11,6 +11,12 @@ public sealed class PublicAddress(IConfiguration config)
         var configured = config["PublicUrl"];
         if (!string.IsNullOrWhiteSpace(configured)) return configured.TrimEnd('/') + "/";
 
+        // Su GitHub Codespaces l'app è raggiungibile da un indirizzo pubblico dedicato.
+        var codespace = Environment.GetEnvironmentVariable("CODESPACE_NAME");
+        var domain = Environment.GetEnvironmentVariable("GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN");
+        if (!string.IsNullOrEmpty(codespace) && !string.IsNullOrEmpty(domain))
+            return $"https://{codespace}-{current.Port}.{domain}/";
+
         if (!current.IsLoopback) return $"{current.Scheme}://{current.Authority}/";
 
         // Aperto da localhost: proviamo a indovinare l'IP del PC nella rete Wi-Fi.

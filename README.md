@@ -7,6 +7,16 @@ vede in tempo reale quanti ordini ha davanti e quando il suo è pronto.
 Backend con [Microsoft Orleans](https://learn.microsoft.com/dotnet/orleans/), frontend con Blazor (Interactive Server).
 Tutto gira in un unico programma su un PC collegato alla rete Wi-Fi della festa.
 
+## Provarla senza installare nulla (GitHub Codespaces)
+
+1. Sulla pagina del repository: **Code** → scheda **Codespaces** → **Create codespace on main**.
+2. Attendi qualche minuto: l'app si compila e si avvia da sola, e si apre una scheda del browser.
+   Se non si apre, vai nella scheda **Ports** in basso e clicca sull'icona del globo accanto alla porta 5000.
+3. Per aprirla anche dal telefono: nella scheda **Ports**, clic destro sulla porta 5000 →
+   **Port visibility** → **Public**. Poi apri `/qr` e inquadra il codice.
+4. Quando hai finito, ferma il Codespace (menu **Codespaces** in basso a sinistra → **Stop current codespace**)
+   per non consumare le ore gratuite.
+
 ## Requisiti
 
 - [.NET 10 SDK](https://dotnet.microsoft.com/download)
