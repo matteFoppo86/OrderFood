@@ -1,0 +1,43 @@
+{
+  // Menu di esempio: sostituiscilo con il tuo. Le modifiche valgono subito per i nuovi ordini.
+  // "station" indica a quale postazione della cucina arriva il piatto.
+  // "available": false lo segna come esaurito.
+  "eventName": "Festa di Paese",
+  "stations": [
+    { "id": "cucina", "name": "Cucina" },
+    { "id": "griglia", "name": "Griglia" },
+    { "id": "fritti", "name": "Fritti" },
+    { "id": "bar", "name": "Bar" }
+  ],
+  "categories": [
+    {
+      "name": "Primi",
+      "items": [
+        { "id": "pasta-ragu", "name": "Pasta al ragù", "price": 7.00, "station": "cucina" },
+        { "id": "risotto", "name": "Risotto ai funghi", "price": 8.00, "station": "cucina" }
+      ]
+    },
+    {
+      "name": "Griglia",
+      "items": [
+        { "id": "salamella", "name": "Panino con salamella", "price": 5.00, "station": "griglia" },
+        { "id": "costine", "name": "Costine con polenta", "price": 10.00, "station": "griglia" }
+      ]
+    },
+    {
+      "name": "Fritti",
+      "items": [
+        { "id": "patatine", "name": "Patatine fritte", "price": 3.50, "station": "fritti" },
+        { "id": "frittura", "name": "Frittura mista", "price": 9.00, "station": "fritti" }
+      ]
+    },
+    {
+      "name": "Bevande",
+      "items": [
+        { "id": "acqua", "name": "Acqua naturale 0,5 l", "price": 1.00, "station": "bar" },
+        { "id": "birra", "name": "Birra media", "price": 4.00, "station": "bar" },
+        { "id": "vino", "name": "Calice di vino rosso", "price": 3.00, "station": "bar" }
+      ]
+    }
+  ]
+}

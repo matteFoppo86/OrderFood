@@ -1,0 +1,68 @@
+using FestaOrdini.Grains;
+
+namespace FestaOrdini.Tests;
+
+[Collection(ClusterCollection.Name)]
+public sealed class OrderFlowTests(ClusterFixture fixture)
+{
+    private IGrainFactory Grains => fixture.Cluster.GrainFactory;
+
+    private static PlaceOrderRequest Request(string name) => new(name, null,
+    [
+        new OrderLine("salamella", "Panino con salamella", "griglia", 2, 5m),
+        new OrderLine("birra", "Birra media", "bar", 1, 4m),
+    ]);
+
+    private async Task<OrderSnapshot> Place(string name)
+    {
+        var number = await Grains.GetGrain<IOrderNumberGrain>(GrainNames.SingletonKey).Next();
+        return await Grains.GetGrain<IOrderGrain>(number).Place(Request(name));
+    }
+
+    [Fact]
+    public async Task Orders_get_sequential_numbers_and_queue_positions()
+    {
+        var queue = Grains.GetGrain<IQueueGrain>(GrainNames.SingletonKey);
+        var a = await Place("Anna");
+        var b = await Place("Bruno");
+        var c = await Place("Carla");
+
+        Assert.Equal(a.Number + 1, b.Number);
+        Assert.Equal(b.Number + 1, c.Number);
+        Assert.Equal(14m, a.Total);
+
+        var aheadOfC = await queue.OrdersAhead(c.Number);
+        Assert.Equal(await queue.OrdersAhead(a.Number) + 2, aheadOfC);
+
+        // Quando la cucina finisce B, C ha un ordine in meno davanti.
+        await Grains.GetGrain<IOrderGrain>(b.Number).MarkReady();
+        Assert.Equal(aheadOfC - 1, await queue.OrdersAhead(c.Number));
+        Assert.Equal(0, await queue.OrdersAhead(b.Number));
+
+        var readyB = await Grains.GetGrain<IOrderGrain>(b.Number).Get();
+        Assert.Equal(OrderStatus.Ready, readyB!.Status);
+        Assert.NotNull(readyB.ReadyAt);
+
+        // Ritirato: esce dalla lista degli ordini attivi.
+        await Grains.GetGrain<IOrderGrain>(b.Number).MarkPickedUp();
+        var active = await queue.GetActive();
+        Assert.DoesNotContain(active, o => o.Number == b.Number);
+        Assert.Contains(active, o => o.Number == c.Number);
+    }
+
+    [Fact]
+    public async Task Empty_order_is_rejected()
+    {
+        var number = await Grains.GetGrain<IOrderNumberGrain>(GrainNames.SingletonKey).Next();
+        var empty = new PlaceOrderRequest("Dario", null, [new OrderLine("acqua", "Acqua", "bar", 0, 1m)]);
+        await Assert.ThrowsAsync<ArgumentException>(() => Grains.GetGrain<IOrderGrain>(number).Place(empty));
+    }
+
+    [Fact]
+    public async Task Same_number_cannot_be_placed_twice()
+    {
+        var order = await Place("Elena");
+        await Assert.ThrowsAsync<InvalidOperationException>(
+            () => Grains.GetGrain<IOrderGrain>(order.Number).Place(Request("Franco")));
+    }
+}

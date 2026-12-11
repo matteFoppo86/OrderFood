@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/FestaOrdini.Grains/FestaOrdini.Grains.csproj" />
+    <Project Path="src/FestaOrdini.Web/FestaOrdini.Web.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/FestaOrdini.Tests/FestaOrdini.Tests.csproj" />
+  </Folder>
+</Solution>

@@ -1,0 +1,35 @@
+.stato {
+    border-radius: 1rem;
+    padding: 1.5rem 1rem;
+    background: #f5f5f5;
+}
+
+.stato-Ready {
+    background: #d1f2d9;
+    animation: lampeggia 1.2s ease-in-out 3;
+}
+
+.stato-Cancelled {
+    background: #fde2e1;
+}
+
+.numero {
+    font-size: 5rem;
+    font-weight: 800;
+    line-height: 1;
+}
+
+.messaggio {
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin-top: .75rem;
+}
+
+.coda {
+    font-size: 1.1rem;
+    margin-top: .25rem;
+}
+
+@keyframes lampeggia {
+    50% { background: #8fdca4; }
+}

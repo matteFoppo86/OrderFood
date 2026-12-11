@@ -1,0 +1,33 @@
+@page "/qr"
+@using QRCoder
+@inject PublicAddress Address
+@inject NavigationManager Nav
+
+<PageTitle>QR code</PageTitle>
+
+<StaffGate>
+    <div class="text-center">
+        <h1 class="h3">Ordina dal telefono</h1>
+        <p>Collegati al Wi-Fi della festa e inquadra il codice</p>
+        <img src="@qrDataUrl" alt="QR code per ordinare" style="width: min(80vw, 420px)" />
+        <p class="fs-5 mt-2"><code>@url</code></p>
+        <button class="btn btn-outline-secondary d-print-none" onclick="window.print()">Stampa</button>
+        <p class="small text-muted mt-3 d-print-none">
+            Se l'indirizzo non è quello giusto, impostalo in <code>appsettings.json</code> alla voce <code>PublicUrl</code>.
+        </p>
+    </div>
+</StaffGate>
+
+@code {
+    private string url = "";
+    private string qrDataUrl = "";
+
+    protected override void OnInitialized()
+    {
+        url = Address.Resolve(new Uri(Nav.BaseUri));
+        using var generator = new QRCodeGenerator();
+        using var data = generator.CreateQrCode(url, QRCodeGenerator.ECCLevel.M);
+        var png = new PngByteQRCode(data).GetGraphic(20);
+        qrDataUrl = "data:image/png;base64," + Convert.ToBase64String(png);
+    }
+}

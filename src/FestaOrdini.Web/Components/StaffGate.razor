@@ -1,0 +1,60 @@
+@using Microsoft.AspNetCore.Components.Server.ProtectedBrowserStorage
+@inject IConfiguration Config
+@inject ProtectedLocalStorage Storage
+
+@* Le pagine dello staff chiedono un PIN, così i clienti sulla stessa rete Wi-Fi non possono usarle. *@
+@if (!checkedStorage)
+{
+    <p>Caricamento…</p>
+}
+else if (unlocked)
+{
+    @ChildContent
+}
+else
+{
+    <form class="card p-3 mx-auto" style="max-width: 320px" @onsubmit="Unlock">
+        <label class="form-label" for="pin">PIN staff</label>
+        <input id="pin" type="password" inputmode="numeric" class="form-control mb-2" @bind="pin" />
+        @if (wrong)
+        {
+            <div class="text-danger small mb-2">PIN errato.</div>
+        }
+        <button class="btn btn-primary" type="submit">Entra</button>
+    </form>
+}
+
+@code {
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    private const string Key = "staff-pin";
+    private string ExpectedPin => Config["Staff:Pin"] ?? "1234";
+    private bool checkedStorage;
+    private bool unlocked;
+    private bool wrong;
+    private string pin = "";
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        try
+        {
+            var saved = await Storage.GetAsync<string>(Key);
+            unlocked = saved.Success && saved.Value == ExpectedPin;
+        }
+        catch
+        {
+            // Dati salvati non leggibili (es. chiavi cambiate): si richiede di nuovo il PIN.
+        }
+        checkedStorage = true;
+        StateHasChanged();
+    }
+
+    private async Task Unlock()
+    {
+        wrong = pin != ExpectedPin;
+        if (wrong) return;
+        unlocked = true;
+        await Storage.SetAsync(Key, pin);
+    }
+}

@@ -1,0 +1,116 @@
+@page "/ordine/{Number:int}"
+@implements IDisposable
+@inject IGrainFactory Grains
+@inject IOrderEvents Events
+
+<PageTitle>Ordine @Number</PageTitle>
+
+@if (loading)
+{
+    <p>Caricamento…</p>
+}
+else if (order is null)
+{
+    <div class="alert alert-warning">Ordine @Number non trovato.</div>
+    <a href="" class="btn btn-outline-secondary">Torna al menu</a>
+}
+else
+{
+    <div class="text-center stato stato-@order.Status">
+        <div class="text-muted">Il tuo numero</div>
+        <div class="numero">@order.Number</div>
+        <div class="fs-5 mb-1">@order.CustomerName</div>
+
+        @switch (order.Status)
+        {
+            case OrderStatus.InQueue:
+                <div class="messaggio">In preparazione</div>
+                <div class="coda">
+                    @if (ahead == 0)
+                    {
+                        <text>Sei il prossimo!</text>
+                    }
+                    else if (ahead == 1)
+                    {
+                        <text>C'è <strong>1</strong> ordine prima del tuo</text>
+                    }
+                    else
+                    {
+                        <text>Ci sono <strong>@ahead</strong> ordini prima del tuo</text>
+                    }
+                </div>
+                break;
+            case OrderStatus.Ready:
+                <div class="messaggio">Il tuo ordine è pronto!</div>
+                <div class="coda">Vieni a ritirarlo al bancone.</div>
+                break;
+            case OrderStatus.PickedUp:
+                <div class="messaggio">Ritirato. Buon appetito!</div>
+                break;
+            case OrderStatus.Cancelled:
+                <div class="messaggio">Ordine annullato</div>
+                <div class="coda">Chiedi informazioni alla cassa.</div>
+                break;
+        }
+    </div>
+
+    <div class="card mt-4">
+        <ul class="list-group list-group-flush">
+            @foreach (var line in order.Lines)
+            {
+                <li class="list-group-item d-flex justify-content-between">
+                    <span>@line.Quantity × @line.Name</span>
+                    <span>@Euro(line.Total)</span>
+                </li>
+            }
+            <li class="list-group-item d-flex justify-content-between fw-bold">
+                <span>Totale</span><span>@Euro(order.Total)</span>
+            </li>
+        </ul>
+        @if (order.Notes is not null)
+        {
+            <div class="card-footer small">Note: @order.Notes</div>
+        }
+    </div>
+
+    <p class="small text-muted mt-3 text-center">Tieni aperta questa pagina: si aggiorna da sola.</p>
+}
+
+@code {
+    [Parameter] public int Number { get; set; }
+
+    private OrderSnapshot? order;
+    private int ahead;
+    private bool loading = true;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        await Refresh();
+        loading = false;
+    }
+
+    protected override void OnInitialized() => Events.OrderChanged += OnOrderChanged;
+
+    // Qualsiasi ordine che cambia può spostare la nostra posizione in coda.
+    private void OnOrderChanged(OrderSnapshot changed)
+    {
+        if (order is null || order.Status != OrderStatus.InQueue && changed.Number != Number) return;
+        _ = InvokeAsync(async () =>
+        {
+            await Refresh();
+            StateHasChanged();
+        });
+    }
+
+    private async Task Refresh()
+    {
+        order = await Grains.GetGrain<IOrderGrain>(Number).Get();
+        ahead = order?.Status == OrderStatus.InQueue
+            ? await Grains.GetGrain<IQueueGrain>(GrainNames.SingletonKey).OrdersAhead(Number)
+            : 0;
+    }
+
+    public void Dispose() => Events.OrderChanged -= OnOrderChanged;
+
+    private static string Euro(decimal value) => value.ToString("C", System.Globalization.CultureInfo.GetCultureInfo("it-IT"));
+}

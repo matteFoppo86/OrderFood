@@ -1,0 +1,60 @@
+# OrderFood: ordini per la festa di paese
+
+Webapp per gestire gli ordini di cibo a una festa di paese. I clienti inquadrano un QR code,
+scelgono dal menu e inviano l'ordine. La cucina lo riceve con un numero progressivo e il cliente
+vede in tempo reale quanti ordini ha davanti e quando il suo è pronto.
+
+Backend con [Microsoft Orleans](https://learn.microsoft.com/dotnet/orleans/), frontend con Blazor (Interactive Server).
+Tutto gira in un unico programma su un PC collegato alla rete Wi-Fi della festa.
+
+## Requisiti
+
+- [.NET 10 SDK](https://dotnet.microsoft.com/download)
+
+## Avvio
+
+```bash
+cd src/FestaOrdini.Web
+dotnet run
+```
+
+L'app ascolta su `http://<ip-del-pc>:5000` su tutte le interfacce di rete.
+Se il firewall di Windows chiede il permesso, consenti l'accesso alla rete privata.
+
+| Pagina | Per chi | Indirizzo |
+|---|---|---|
+| Menu e ordine | Clienti | `/` |
+| Stato dell'ordine | Clienti | `/ordine/{numero}` |
+| Pass (ordini attivi) | Staff, chiede il PIN | `/pass` |
+| QR code da stampare | Staff, chiede il PIN | `/qr` |
+
+## Configurazione (`src/FestaOrdini.Web/appsettings.json`)
+
+| Voce | Significato |
+|---|---|
+| `Urls` | Indirizzo e porta su cui ascolta l'app (predefinito `http://0.0.0.0:5000`). |
+| `PublicUrl` | Indirizzo da mettere nel QR, es. `http://192.168.1.10:5000`. Se vuoto viene ricavato dall'IP del PC. |
+| `Menu:Path` | File del menu (predefinito `menu.json`). |
+| `Data:Path` | Cartella dove vengono salvati ordini e numerazione (predefinito `dati`). |
+| `Staff:Pin` | PIN per le pagine dello staff. **Cambialo prima della festa.** |
+
+## Menu
+
+Il menu è in `src/FestaOrdini.Web/menu.json`. Ogni prodotto ha un `id`, un nome, un prezzo e la
+`station` (postazione della cucina) a cui arriva. Con `"available": false` un prodotto risulta esaurito.
+Le modifiche al file valgono subito, senza riavviare.
+
+## Dati e nuova serata
+
+Ordini e numerazione sono salvati come file JSON nella cartella `dati`, così sopravvivono a un riavvio del PC.
+Per ripartire da zero (es. nuova serata) ferma l'app e cancella la cartella `dati`.
+
+## Struttura
+
+- `src/FestaOrdini.Grains`: grain Orleans (numerazione, ordine, coda della cucina).
+- `src/FestaOrdini.Web`: app Blazor che ospita anche il silo Orleans.
+- `tests/FestaOrdini.Tests`: test dei grain con `Orleans.TestingHost`.
+
+```bash
+dotnet test
+```

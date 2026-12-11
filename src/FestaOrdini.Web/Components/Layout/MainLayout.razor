@@ -1,0 +1,16 @@
+@inherits LayoutComponentBase
+@inject FestaOrdini.Web.Services.MenuService MenuService
+
+<header class="festa-header">
+    <a href="" class="festa-title">@MenuService.Get().EventName</a>
+</header>
+
+<main class="festa-main">
+    @Body
+</main>
+
+<div id="blazor-error-ui" data-nosnippet>
+    Si è verificato un errore.
+    <a href="." class="reload">Ricarica</a>
+    <span class="dismiss">🗙</span>
+</div>

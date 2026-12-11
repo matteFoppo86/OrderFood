@@ -1,0 +1,115 @@
+@page "/"
+@inject MenuService MenuService
+@inject OrderingService Ordering
+@inject NavigationManager Nav
+
+<PageTitle>Ordina - @menu.EventName</PageTitle>
+
+<h1 class="h4 mb-3">Scegli dal menu</h1>
+
+@foreach (var category in menu.Categories)
+{
+    <section class="mb-4">
+        <h2 class="h5 border-bottom pb-1">@category.Name</h2>
+        @foreach (var item in category.Items)
+        {
+            var qty = Qty(item.Id);
+            <div class="menu-item @(item.Available ? "" : "esaurito")">
+                <div class="menu-item-text">
+                    <div class="fw-semibold">@item.Name</div>
+                    @if (!string.IsNullOrWhiteSpace(item.Description))
+                    {
+                        <div class="text-muted small">@item.Description</div>
+                    }
+                    <div class="small">@Euro(item.Price)</div>
+                </div>
+                @if (item.Available)
+                {
+                    <div class="qty">
+                        <button class="btn btn-outline-secondary" disabled="@(qty == 0)" @onclick="() => Change(item.Id, -1)" aria-label="Togli @item.Name">−</button>
+                        <span class="qty-value">@qty</span>
+                        <button class="btn btn-outline-primary" @onclick="() => Change(item.Id, 1)" aria-label="Aggiungi @item.Name">+</button>
+                    </div>
+                }
+                else
+                {
+                    <span class="badge text-bg-secondary">Esaurito</span>
+                }
+            </div>
+        }
+    </section>
+}
+
+<section class="riepilogo card p-3 mb-5">
+    <div class="mb-2">
+        <label class="form-label" for="nome">Nome per la chiamata</label>
+        <input id="nome" class="form-control" maxlength="40" @bind="customerName" @bind:event="oninput" placeholder="Es. Mario" />
+    </div>
+    <div class="mb-3">
+        <label class="form-label" for="note">Note per la cucina (facoltative)</label>
+        <input id="note" class="form-control" maxlength="200" @bind="notes" placeholder="Es. senza cipolla" />
+    </div>
+
+    @if (error is not null)
+    {
+        <div class="alert alert-danger py-2">@error</div>
+    }
+
+    <div class="d-flex justify-content-between align-items-center">
+        <div><span class="text-muted">Totale</span> <strong class="fs-5">@Euro(Total)</strong></div>
+        <button class="btn btn-danger btn-lg" disabled="@(!CanSend)" @onclick="Send">
+            @(sending ? "Invio…" : "Invia ordine")
+        </button>
+    </div>
+    <div class="small text-muted mt-2">Il pagamento si fa alla cassa.</div>
+</section>
+
+@code {
+    private Menu menu = default!;
+    private readonly Dictionary<string, int> quantities = new();
+    private string customerName = "";
+    private string? notes;
+    private string? error;
+    private bool sending;
+
+    protected override void OnInitialized() => menu = MenuService.Get();
+
+    private int Qty(string id) => quantities.GetValueOrDefault(id);
+
+    private void Change(string id, int delta)
+    {
+        quantities[id] = Math.Clamp(Qty(id) + delta, 0, 50);
+        error = null;
+    }
+
+    private decimal Total => quantities.Sum(q => (menu.Find(q.Key)?.Price ?? 0) * q.Value);
+
+    private bool CanSend => !sending && quantities.Values.Any(q => q > 0) && !string.IsNullOrWhiteSpace(customerName);
+
+    private async Task Send()
+    {
+        if (!CanSend) return;
+        sending = true;
+        error = null;
+        try
+        {
+            var order = await Ordering.PlaceAsync(customerName, notes, quantities);
+            Nav.NavigateTo($"ordine/{order.Number}");
+        }
+        catch (ArgumentException ex)
+        {
+            error = ex.Message;
+            menu = MenuService.Get();
+        }
+        catch (Exception)
+        {
+            error = "Non è stato possibile inviare l'ordine. Riprova tra un attimo.";
+        }
+        finally
+        {
+            sending = false;
+        }
+    }
+
+    private static string Euro(decimal value) => value.ToString("C", System.Globalization.CultureInfo.GetCultureInfo("it-IT"));
+}
