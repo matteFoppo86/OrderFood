@@ -4,13 +4,12 @@
   // "available": false segna il prodotto come esaurito.
   // "options": personalizzazioni. "default": true = ingrediente già compreso che si può togliere;
   //            altrimenti è un'aggiunta. "price" (facoltativo) è il costo extra dell'aggiunta.
-  // ATTENZIONE: i prezzi sono provvisori, da confermare.
+  // I prezzi sono modificabili qui in qualsiasi momento.
   "eventName": "Festa di Paese",
   "stations": [
     { "id": "fritti", "name": "Fritti" },
-    { "id": "cucina", "name": "Cucina" },
-    { "id": "griglia", "name": "Griglia" },
-    { "id": "panini", "name": "Panini" }
+    { "id": "salsiccia", "name": "Panino salsiccia" },
+    { "id": "pulled", "name": "Panino pulled pork" }
   ],
   "categories": [
     {
@@ -20,7 +19,7 @@
           "id": "panino-salsiccia",
           "name": "Panino con la salsiccia",
           "price": 6.00,
-          "station": "griglia",
+          "station": "salsiccia",
           "options": [
             { "id": "cipolle", "name": "cipolle" },
             { "id": "peperoni", "name": "peperoni" },
@@ -33,7 +32,7 @@
           "name": "Panino con pulled pork",
           "description": "Con coleslaw e salsa BBQ",
           "price": 8.00,
-          "station": "panini",
+          "station": "pulled",
           "options": [
             { "id": "coleslaw", "name": "coleslaw", "default": true },
             { "id": "bbq", "name": "salsa BBQ", "default": true }
@@ -42,9 +41,9 @@
       ]
     },
     {
-      "name": "Piatti",
+      "name": "Fritti",
       "items": [
-        { "id": "casagai", "name": "Casagai", "price": 8.00, "station": "cucina" },
+        { "id": "casagai", "name": "Casagai", "description": "Polenta fritta", "price": 5.00, "station": "fritti" },
         { "id": "patatine", "name": "Patatine fritte", "price": 4.00, "station": "fritti" }
       ]
     }
