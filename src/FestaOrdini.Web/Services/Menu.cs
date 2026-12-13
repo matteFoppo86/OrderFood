@@ -45,7 +45,8 @@ public sealed record MenuItem(
 
 public sealed record MenuCategory(string Name, IReadOnlyList<MenuItem> Items);
 
-public sealed record Menu(string EventName, IReadOnlyList<Station> Stations, IReadOnlyList<MenuCategory> Categories)
+/// <param name="EventInfo">Riga facoltativa sotto il titolo, es. data e luogo.</param>
+public sealed record Menu(string EventName, IReadOnlyList<Station> Stations, IReadOnlyList<MenuCategory> Categories, string? EventInfo = null)
 {
     public MenuItem? Find(string id) =>
         Categories.SelectMany(c => c.Items).FirstOrDefault(i => i.Id == id);

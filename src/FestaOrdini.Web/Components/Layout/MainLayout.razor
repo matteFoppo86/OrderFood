@@ -1,8 +1,13 @@
 @inherits LayoutComponentBase
 @inject FestaOrdini.Web.Services.MenuService MenuService
 
+@{ var menu = MenuService.Get(); }
 <header class="festa-header">
-    <a href="" class="festa-title">@MenuService.Get().EventName</a>
+    <a href="" class="festa-title"><span class="stella" aria-hidden="true">★</span> @menu.EventName <span class="stella" aria-hidden="true">★</span></a>
+    @if (!string.IsNullOrWhiteSpace(menu.EventInfo))
+    {
+        <div class="festa-info">@menu.EventInfo</div>
+    }
 </header>
 
 <main class="festa-main">

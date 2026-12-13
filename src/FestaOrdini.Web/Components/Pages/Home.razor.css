@@ -4,7 +4,48 @@
     justify-content: space-between;
     gap: .75rem;
     padding: .6rem 0;
-    border-bottom: 1px solid #eee;
+    border-bottom: 2px dashed rgba(36, 41, 44, .25);
+}
+
+.menu-item:last-child {
+    border-bottom: none;
+}
+
+/* Ogni categoria è un "cartellino" chiaro sopra lo sfondo verde */
+.categoria {
+    background: var(--festa-carta);
+    border: 2px solid var(--festa-inchiostro);
+    border-radius: .6rem;
+    padding: .25rem 1rem .5rem;
+}
+
+.categoria h2 {
+    display: inline-block;
+    background: var(--festa-inchiostro);
+    color: var(--festa-giallo);
+    padding: .15rem .6rem;
+    margin: -1rem 0 .25rem -.4rem;
+    transform: rotate(-1.5deg);
+    font-size: 1.4rem;
+}
+
+.titolo-menu {
+    color: #fff;
+    text-shadow: 2px 2px 0 var(--festa-inchiostro);
+    font-size: 2rem;
+}
+
+.nome-piatto {
+    font-family: var(--festa-titoli);
+    text-transform: uppercase;
+    font-size: 1.25rem;
+    line-height: 1.1;
+    letter-spacing: .02em;
+}
+
+.prezzo {
+    font-family: var(--festa-mono);
+    font-weight: 700;
 }
 
 .menu-item.esaurito {
@@ -31,12 +72,19 @@
 }
 
 .riepilogo {
-    box-shadow: 0 -2px 12px rgba(0, 0, 0, .12);
+    background: var(--festa-rosa);
+    box-shadow: 4px 4px 0 var(--festa-inchiostro);
+}
+
+.riepilogo-titolo {
+    font-family: var(--festa-titoli);
+    text-transform: uppercase;
+    font-size: 1.4rem;
 }
 
 .opzioni {
-    background: #fff8f0;
-    border-color: #f0c9a0;
+    background: #fdf8d8;
+    border-style: dashed;
 }
 
 .carrello {

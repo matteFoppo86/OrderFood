@@ -1,5 +1,7 @@
 @inherits LayoutComponentBase
 @* Layout a tutto schermo per il tabellone sullo schermo grande. *@
-<div style="padding: 1.5rem">
+@inject FestaOrdini.Web.Services.MenuService MenuService
+<div class="schermo-grande">
+    <div class="schermo-titolo"><span class="stella" aria-hidden="true">★</span> @MenuService.Get().EventName <span class="stella" aria-hidden="true">★</span></div>
     @Body
 </div>

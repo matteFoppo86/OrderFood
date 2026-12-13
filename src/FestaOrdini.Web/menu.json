@@ -5,11 +5,13 @@
   // "options": personalizzazioni. "default": true = ingrediente già compreso che si può togliere;
   //            altrimenti è un'aggiunta. "price" (facoltativo) è il costo extra dell'aggiunta.
   // I prezzi sono modificabili qui in qualsiasi momento.
-  "eventName": "Festa di Paese",
+  "eventName": "Rock in Circolo",
+  // Riga sotto il titolo (data e luogo). Facoltativa.
+  "eventInfo": "Sabato 4 luglio 2026 · Circolo ACLI Leguigno",
   "stations": [
     { "id": "fritti", "name": "Fritti" },
     { "id": "salsiccia", "name": "Panino salsiccia" },
-    { "id": "pulled", "name": "Panino pulled pork" }
+    { "id": "pulled", "name": "Bun pulled pork" }
   ],
   "categories": [
     {
@@ -17,7 +19,7 @@
       "items": [
         {
           "id": "panino-salsiccia",
-          "name": "Panino con la salsiccia",
+          "name": "Panino con salsiccia",
           "price": 6.00,
           "station": "salsiccia",
           "options": [
@@ -29,8 +31,8 @@
         },
         {
           "id": "panino-pulled-pork",
-          "name": "Panino con pulled pork",
-          "description": "Con coleslaw e salsa BBQ",
+          "name": "Bun con pulled pork",
+          "description": "Buns with pulled pork, con coleslaw e salsa BBQ",
           "price": 8.00,
           "station": "pulled",
           "options": [
@@ -43,7 +45,7 @@
     {
       "name": "Fritti",
       "items": [
-        { "id": "casagai", "name": "Casagai", "description": "Polenta fritta", "price": 5.00, "station": "fritti" },
+        { "id": "casagai", "name": "Cassagai", "description": "Polenta fritta", "price": 5.00, "station": "fritti" },
         { "id": "patatine", "name": "Patatine fritte", "price": 4.00, "station": "fritti" }
       ]
     }

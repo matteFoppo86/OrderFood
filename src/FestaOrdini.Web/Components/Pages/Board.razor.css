@@ -2,26 +2,27 @@
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 1.5rem;
-    min-height: calc(100vh - 3rem);
+    flex: 1;
 }
 
 .colonna {
     border-radius: 1rem;
     padding: 1rem 1.25rem;
+    border: 3px solid var(--festa-inchiostro);
+    box-shadow: 6px 6px 0 var(--festa-inchiostro);
 }
 
 .colonna h1 {
-    font-size: 2.5rem;
-    font-weight: 800;
+    font-size: 3rem;
     margin-bottom: 1rem;
 }
 
 .pronti {
-    background: #d1f2d9;
+    background: var(--festa-giallo);
 }
 
 .preparazione {
-    background: #f1f1f1;
+    background: var(--festa-rosa);
 }
 
 .numeri {
@@ -31,9 +32,10 @@
 }
 
 .numero {
-    font-weight: 800;
+    font-family: var(--festa-titoli);
     border-radius: .5rem;
     background: #fff;
+    border: 2px solid var(--festa-inchiostro);
     text-align: center;
 }
 
@@ -48,10 +50,10 @@
     font-size: 2rem;
     min-width: 4.5rem;
     padding: .1rem .5rem;
-    color: #555;
+    color: var(--festa-inchiostro);
 }
 
 @keyframes compare {
-    from { background: #198754; color: #fff; transform: scale(1.15); }
+    from { background: var(--festa-inchiostro); color: var(--festa-giallo); transform: scale(1.15); }
     to { background: #fff; color: inherit; transform: scale(1); }
 }

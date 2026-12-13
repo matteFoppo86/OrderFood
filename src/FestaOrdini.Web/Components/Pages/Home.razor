@@ -6,7 +6,7 @@
 
 <PageTitle>Ordina - @menu.EventName</PageTitle>
 
-<h1 class="h4 mb-3">Scegli dal menu</h1>
+<h1 class="titolo-menu mb-3">Street food on site</h1>
 
 @if (!RendererInfo.IsInteractive)
 {
@@ -18,18 +18,18 @@
 
 @foreach (var category in menu.Categories)
 {
-    <section class="mb-4">
-        <h2 class="h5 border-bottom pb-1">@category.Name</h2>
+    <section class="categoria mt-4 mb-4">
+        <h2>@category.Name</h2>
         @foreach (var item in category.Items)
         {
             <div class="menu-item @(item.Available ? "" : "esaurito")">
                 <div class="menu-item-text">
-                    <div class="fw-semibold">@item.Name</div>
+                    <div class="nome-piatto">@item.Name</div>
                     @if (!string.IsNullOrWhiteSpace(item.Description))
                     {
                         <div class="text-muted small">@item.Description</div>
                     }
-                    <div class="small">@Euro(item.Price)</div>
+                    <div class="prezzo">@Euro(item.Price)</div>
                     @if (item.HasOptions && CountInCart(item.Id) > 0)
                     {
                         <div class="small text-success">Nel carrello: @CountInCart(item.Id)</div>
@@ -97,7 +97,7 @@
 <section class="riepilogo card p-3 mb-5">
     @if (cart.Count > 0)
     {
-        <div class="fw-semibold mb-1">Il tuo ordine</div>
+        <div class="riepilogo-titolo mb-1">Il tuo ordine</div>
         <ul class="list-unstyled carrello mb-3">
             @foreach (var line in cart.Values)
             {
@@ -156,7 +156,7 @@
             @(sending ? "Invio…" : "Invia ordine")
         </button>
     </div>
-    <div class="small text-muted mt-2">Il pagamento si fa alla cassa.</div>
+    <div class="small text-muted mt-2">Il pagamento si fa alla cassa. Evento riservato ai soci: tesseramento in loco.</div>
 </section>
 </fieldset>
 

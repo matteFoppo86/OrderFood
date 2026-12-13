@@ -1,19 +1,174 @@
+/* ---------------------------------------------------------------
+   Tema "Rock in Circolo" (colori e caratteri della locandina).
+   Per cambiare festa basta cambiare le variabili qui sotto.
+   I font sono inclusi nell'app (wwwroot/fonts), così funzionano
+   anche senza internet sul Wi-Fi della festa.
+   --------------------------------------------------------------- */
+@font-face {
+    font-family: 'Anton';
+    src: url('fonts/anton-latin-400-normal.woff2') format('woff2');
+    font-weight: 400;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'Space Mono';
+    src: url('fonts/space-mono-latin-400-normal.woff2') format('woff2');
+    font-weight: 400;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'Space Mono';
+    src: url('fonts/space-mono-latin-700-normal.woff2') format('woff2');
+    font-weight: 700;
+    font-display: swap;
+}
+
+:root {
+    --festa-sfondo: #8fa38c;        /* verde salvia della locandina */
+    --festa-sfondo-chiaro: #dfe6da;
+    --festa-inchiostro: #24292c;    /* nero dei titoli e delle casse */
+    --festa-rosa: #efc3cf;          /* fascia della data */
+    --festa-giallo: #f3e58f;        /* scritte dello street food */
+    --festa-lime: #dfeab0;          /* fulmini */
+    --festa-carta: #fbfaf5;
+    --festa-titoli: 'Anton', Impact, 'Arial Narrow', sans-serif;
+    --festa-mono: 'Space Mono', 'Courier New', monospace;
+
+    --bs-body-color: var(--festa-inchiostro);
+    --bs-link-color: var(--festa-inchiostro);
+    --bs-link-hover-color: #000;
+}
+
 html, body {
     font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
 }
 
-a, .btn-link {
-    color: #006bb7;
+body {
+    background-color: var(--festa-sfondo);
+    /* puntinatura leggera come la grana della locandina */
+    background-image:
+        radial-gradient(rgba(255, 255, 255, .22) 1px, transparent 1.5px),
+        radial-gradient(rgba(0, 0, 0, .10) 1px, transparent 1.5px);
+    background-size: 23px 23px, 31px 31px;
+    background-position: 0 0, 11px 7px;
+    min-height: 100vh;
+}
+
+h1, h2, .h1, .h2, .h3, .h4, .h5 {
+    font-family: var(--festa-titoli);
+    font-weight: 400;
+    text-transform: uppercase;
+    letter-spacing: .02em;
+}
+
+.card {
+    background: var(--festa-carta);
+    border: 2px solid var(--festa-inchiostro);
+    border-radius: .6rem;
+}
+
+.form-label, .form-text, .text-muted {
+    font-family: var(--festa-mono);
+}
+
+.form-label {
+    font-size: .8rem;
+    text-transform: uppercase;
+    letter-spacing: .05em;
+}
+
+.form-control {
+    border: 2px solid var(--festa-inchiostro);
+}
+
+.form-check-input:checked {
+    background-color: var(--festa-inchiostro);
+    border-color: var(--festa-inchiostro);
+}
+
+.btn {
+    font-weight: 700;
+    border-width: 2px;
 }
 
 .btn-primary {
+    --bs-btn-color: #fff;
+    --bs-btn-bg: var(--festa-inchiostro);
+    --bs-btn-border-color: var(--festa-inchiostro);
+    --bs-btn-hover-color: #fff;
+    --bs-btn-hover-bg: #000;
+    --bs-btn-hover-border-color: #000;
+    --bs-btn-active-bg: #000;
+    --bs-btn-active-border-color: #000;
+    --bs-btn-disabled-bg: var(--festa-inchiostro);
+    --bs-btn-disabled-border-color: var(--festa-inchiostro);
+}
+
+.btn-outline-primary {
+    --bs-btn-color: var(--festa-inchiostro);
+    --bs-btn-border-color: var(--festa-inchiostro);
+    --bs-btn-hover-color: #fff;
+    --bs-btn-hover-bg: var(--festa-inchiostro);
+    --bs-btn-hover-border-color: var(--festa-inchiostro);
+    --bs-btn-active-color: #fff;
+    --bs-btn-active-bg: var(--festa-inchiostro);
+    --bs-btn-active-border-color: var(--festa-inchiostro);
+    background: var(--festa-giallo);
+}
+
+/* Pulsante principale ("Invia ordine"): giallo con bordo nero, come le scritte del cibo */
+.btn-danger {
+    --bs-btn-color: var(--festa-inchiostro);
+    --bs-btn-bg: var(--festa-giallo);
+    --bs-btn-border-color: var(--festa-inchiostro);
+    --bs-btn-hover-color: var(--festa-inchiostro);
+    --bs-btn-hover-bg: #f7ec9f;
+    --bs-btn-hover-border-color: #000;
+    --bs-btn-active-color: var(--festa-inchiostro);
+    --bs-btn-active-bg: #e9d86a;
+    --bs-btn-active-border-color: #000;
+    --bs-btn-disabled-color: var(--festa-inchiostro);
+    --bs-btn-disabled-bg: var(--festa-giallo);
+    --bs-btn-disabled-border-color: var(--festa-inchiostro);
+    font-family: var(--festa-titoli);
+    font-weight: 400;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    box-shadow: 3px 3px 0 var(--festa-inchiostro);
+}
+
+.stella {
+    font-size: .7em;
+    vertical-align: .15em;
+}
+
+/* Tabellone: titolo della festa sopra le due colonne */
+.schermo-grande {
+    padding: 1.5rem;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.schermo-titolo {
+    font-family: var(--festa-titoli);
+    text-transform: uppercase;
+    font-size: 3rem;
+    line-height: 1;
+    text-align: center;
     color: #fff;
-    background-color: #1b6ec2;
-    border-color: #1861ac;
+    text-shadow: 3px 3px 0 var(--festa-inchiostro);
+    margin-bottom: 1rem;
+}
+
+a, .btn-link {
+    color: var(--festa-inchiostro);
 }
 
 .btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem var(--festa-inchiostro);
 }
 
 .content {
@@ -57,4 +212,4 @@ h1:focus {
 
 .form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
     text-align: start;
-}
+}
