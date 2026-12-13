@@ -75,13 +75,13 @@
                             </label>
                         </div>
                     }
-                    <div class="d-flex align-items-center justify-content-between mt-2">
+                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mt-2">
                         <div class="qty">
                             <button class="btn btn-outline-secondary" disabled="@(editingQty <= 1)" @onclick="() => editingQty--" aria-label="Uno in meno">−</button>
                             <span class="qty-value">@editingQty</span>
                             <button class="btn btn-outline-primary" @onclick="() => editingQty++" aria-label="Uno in più">+</button>
                         </div>
-                        <div class="d-flex gap-2">
+                        <div class="d-flex gap-2 ms-auto">
                             <button class="btn btn-link" @onclick="() => editing = null">Annulla</button>
                             <button class="btn btn-primary" @onclick="ConfirmEditing">
                                 Aggiungi · @Euro(item.PriceWith(editingOptions) * editingQty)
